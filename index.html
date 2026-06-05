@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Spam Classifier</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 { color: #333; text-align: center; margin-bottom: 8px; }
+        p.subtitle { color: #666; text-align: center; margin-bottom: 30px; }
+        textarea {
+            width: 100%;
+            height: 150px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        textarea:focus { outline: none; border-color: #667eea; }
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: translateY(-2px); }
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            text-align: center;
+        }
+        .result.spam { background: #ffe5e5; border: 2px solid #ff4444; }
+        .result.ham  { background: #e5ffe5; border: 2px solid #44bb44; }
+        .result h2 { font-size: 28px; margin-bottom: 10px; }
+        .result .confidence { color: #555; font-size: 14px; }
+        .prob-bar {
+            display: flex;
+            margin-top: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 24px;
+        }
+        .prob-ham  { background: #44bb44; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; }
+        .prob-spam { background: #ff4444; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📧 Email Spam Classifier</h1>
+    <p class="subtitle">By Ritu Saraswat | ML Project</p>
+    <textarea id="emailText" placeholder="Yahan email ka text paste karein..."></textarea>
+    <button onclick="predict()">🔍 Classify Email</button>
+    <div class="result" id="result">
+        <h2 id="resultText"></h2>
+        <p class="confidence" id="confidence"></p>
+        <div class="prob-bar">
+            <div class="prob-ham"  id="hamBar"></div>
+            <div class="prob-spam" id="spamBar"></div>
+        </div>
+    </div>
+</div>
+<script>
+async function predict() {
+    const text = document.getElementById('emailText').value;
+    if (!text.trim()) { alert('Please enter email text!'); return; }
+
+    const formData = new FormData();
+    formData.append('email_text', text);
+
+    const res  = await fetch('/predict', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (data.error) { alert(data.error); return; }
+
+    const resultDiv = document.getElementById('result');
+    resultDiv.style.display = 'block';
+    resultDiv.className = 'result ' + data.label;
+
+    document.getElementById('resultText').textContent  = data.prediction;
+    document.getElementById('confidence').textContent  = 'Confidence: ' + data.confidence;
+    document.getElementById('hamBar').style.width      = data.ham_prob;
+    document.getElementById('hamBar').textContent      = 'Ham ' + data.ham_prob;
+    document.getElementById('spamBar').style.width     = data.spam_prob;
+    document.getElementById('spamBar').textContent     = 'Spam ' + data.spam_prob;
+}
+</script>
+</body>
+</html>
